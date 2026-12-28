@@ -77,6 +77,7 @@
     $('#progress-percent').textContent = `${percent}%`;
     $('#progress-fill').style.width = `${percent}%`;
     $('#item-count').textContent = total;
+    const visualCount = $('#item-count-visual'); if (visualCount) visualCount.textContent = total;
     $('#total-price').textContent = money(list.items.reduce((sum, item) => sum + item.price * item.quantity, 0));
     $('#library-count').textContent = state.lists.length;
     $('#finish-list-button').textContent = list.completed ? 'Reabrir lista ↗' : 'Concluir lista ↗';
@@ -174,7 +175,7 @@
     state = load(); if (!state.lists.length) { const list = freshList('Compras da semana'); state.lists.push(list); state.activeId = list.id; }
     bind(); save(); renderList();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      navigator.serviceWorker.register('./sw-v2.js').catch(error => console.warn('Service worker indisponível:', error));
+      navigator.serviceWorker.register('./sw-premium.js').catch(error => console.warn('Service worker indisponível:', error));
     }
   }
   try { start(); } catch (error) { console.error('Falha ao iniciar Ultron List:', error); $('#error-overlay').hidden = false; }
