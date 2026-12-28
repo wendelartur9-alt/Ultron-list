@@ -256,7 +256,7 @@
     state = load(); if (!state.lists.length) { const list = freshList('Compras da semana'); state.lists.push(list); state.activeId = list.id; }
     bind(); save(); renderList();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      navigator.serviceWorker.register('./sw-market.js').catch(error => console.warn('Service worker indisponível:', error));
+      navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker indisponível:', error));
     }
   }
   try { start(); } catch (error) { console.error('Falha ao iniciar Ultron List:', error); $('#error-overlay').hidden = false; }
