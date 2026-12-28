@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Ultron List — Lista de supermercado",
+  "short_name": "Ultron List",
+  "description": "Organize suas compras com elegância.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f7fa",
+  "theme_color": "#101d35",
+  "icons": [
+    { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
