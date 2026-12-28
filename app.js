@@ -7,9 +7,11 @@
   const safeText = value => String(value ?? '');
   const makeId = () => globalThis.crypto?.randomUUID?.() || `list-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
   const now = () => new Date().toISOString();
+  const CATEGORY_NAMES = ['Mercearia','Hortifruti','Limpeza','Higiene','Bebidas','Padaria','Frios e laticínios','Outros'];
   let state;
   let toastTimer;
   let installPrompt = null;
+  let activeCategory = 'Todas';
 
   function freshList(name = 'Minha lista') {
     return { id: makeId(), name, items: [], createdAt: now(), updatedAt: now(), completed: false };
@@ -32,7 +34,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) return normalize(JSON.parse(raw));
     } catch (error) {
-      console.warn('Não foi possível ler os dados locais. Uma lista nova será iniciada.', error);
+      console.warn('Não foi possível ler os dados locais.', error);
     }
     const initial = freshList('Compras da semana');
     return { lists: [initial], activeId: initial.id };
@@ -61,28 +63,28 @@
     $('#list-view').classList.toggle('active', !library);
     $('#library-view').classList.toggle('active', library);
     $$('.nav-link').forEach(button => button.classList.toggle('active', button.dataset.view === view));
-    $('#breadcrumb').textContent = library ? 'HISTÓRICO' : 'MINHA LISTA';
+    $('#breadcrumb').textContent = library ? 'HISTÓRICO' : 'LISTA DE COMPRAS';
     if (library) renderLibrary();
     else renderList();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  let activeCategory = 'Todas';
+
   function renderCategoryFilters(list) {
     const host = $('#category-filters');
-    if (!host) return;
-    const categories = ['Todas', ...new Set(list.items.map(item => item.category || 'Outros'))];
-    if (!categories.includes(activeCategory)) activeCategory = 'Todas';
+    const allCategories = ['Todas', ...CATEGORY_NAMES, ...new Set(list.items.map(item => item.category).filter(category => category && !CATEGORY_NAMES.includes(category)))];
+    if (!allCategories.includes(activeCategory)) activeCategory = 'Todas';
     host.replaceChildren();
-    categories.forEach(category => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = `category-chip${category === activeCategory ? ' active' : ''}`;
-      button.textContent = category;
-      button.setAttribute('aria-pressed', String(category === activeCategory));
-      button.addEventListener('click', () => { activeCategory = category; renderList(); });
-      host.append(button);
+    allCategories.forEach(category => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `category-chip${category === activeCategory ? ' active' : ''}`;
+      chip.textContent = category === 'Frios e laticínios' ? 'Frios' : category;
+      chip.setAttribute('aria-pressed', String(category === activeCategory));
+      chip.addEventListener('click', () => { activeCategory = category; renderList(); });
+      host.append(chip);
     });
   }
+
   function renderList() {
     const list = activeList();
     if (!list) return;
@@ -108,50 +110,16 @@
       const matchesSearch = !query || item.name.toLocaleLowerCase('pt-BR').includes(query);
       return matchesStatus && matchesCategory && matchesSearch;
     });
-
     $('#visible-count').textContent = visible.length;
     const host = $('#items-list');
     host.replaceChildren();
+
     visible.forEach(item => {
-      const card = document.createElement('article');
-      card.className = `product-card${item.bought ? ' is-bought' : ''}`;
-
-      const head = document.createElement('div');
-      head.className = 'product-card-head';
-      const symbol = document.createElement('span');
-      symbol.className = 'product-symbol';
-      symbol.textContent = safeText(item.name).trim().charAt(0).toLocaleUpperCase('pt-BR') || '•';
-      symbol.setAttribute('aria-hidden', 'true');
-      const category = document.createElement('span');
-      category.className = 'product-category';
-      category.textContent = item.category;
-      head.append(symbol, category);
-
-      const name = document.createElement('h3');
-      name.className = 'product-card-name';
-      name.textContent = item.name;
-
-      const meta = document.createElement('div');
-      meta.className = 'product-card-meta';
-      const quantity = document.createElement('span');
-      quantity.textContent = `Quantidade: ${item.quantity}`;
-      const unitPrice = document.createElement('span');
-      unitPrice.textContent = item.price ? `${money(item.price)} / un.` : 'Preço não informado';
-      meta.append(quantity, unitPrice);
-
-      const price = document.createElement('div');
-      price.className = 'product-card-price';
-      price.textContent = item.price ? money(item.price * item.quantity) : 'A definir';
-      const priceNote = document.createElement('small');
-      priceNote.textContent = item.price ? 'TOTAL DO ITEM' : 'TOTAL DO ITEM';
-      price.append(priceNote);
-
-      const actions = document.createElement('div');
-      actions.className = 'product-card-actions';
-      const toggle = document.createElement('label');
-      toggle.className = 'buy-toggle';
+      const row = document.createElement('article');
+      row.className = `shopping-row${item.bought ? ' is-bought' : ''}`;
       const check = document.createElement('input');
       check.type = 'checkbox';
+      check.className = 'item-check';
       check.checked = item.bought;
       check.setAttribute('aria-label', `Marcar ${item.name} como ${item.bought ? 'pendente' : 'comprado'}`);
       check.addEventListener('change', () => {
@@ -159,9 +127,29 @@
         touch(list);
         renderList();
       });
-      const toggleText = document.createElement('span');
-      toggleText.textContent = item.bought ? 'Comprado' : 'Marcar';
-      toggle.append(check, toggleText);
+
+      const main = document.createElement('div');
+      main.className = 'item-main';
+      const name = document.createElement('div');
+      name.className = 'item-name';
+      name.textContent = item.name;
+      const meta = document.createElement('div');
+      meta.className = 'item-meta';
+      const quantity = document.createElement('span');
+      quantity.textContent = `Qtd. ${item.quantity}`;
+      const category = document.createElement('span');
+      category.className = 'item-category';
+      category.textContent = item.category;
+      meta.append(quantity, category);
+      main.append(name, meta);
+
+      const price = document.createElement('div');
+      price.className = 'item-price';
+      const priceValue = document.createElement('span');
+      priceValue.textContent = item.price ? money(item.price * item.quantity) : '—';
+      const priceCaption = document.createElement('small');
+      priceCaption.textContent = item.price ? 'TOTAL' : 'SEM PREÇO';
+      price.append(priceValue, priceCaption);
 
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -173,21 +161,20 @@
         touch(list);
         renderList();
       });
-
-      actions.append(toggle, remove);
-      card.append(head, name, meta, price, actions);
-      host.append(card);
+      row.append(check, main, price, remove);
+      host.append(row);
     });
 
     $('#empty-state').classList.toggle('visible', visible.length === 0);
     if (total === 0) {
-      $('#empty-state h3').textContent = 'Sua lista está pronta para começar.';
-      $('#empty-state p').textContent = 'Adicione um produto acima. Ele aparecerá aqui para você acompanhar durante as compras.';
+      $('#empty-state h3').textContent = 'Sua lista está vazia';
+      $('#empty-state p').textContent = 'Adicione o primeiro produto no campo acima para começar.';
     } else {
-      $('#empty-state h3').textContent = 'Nenhum produto encontrado.';
-      $('#empty-state p').textContent = 'Altere a busca ou os filtros para ver seus produtos.';
+      $('#empty-state h3').textContent = 'Nenhum produto encontrado';
+      $('#empty-state p').textContent = 'Altere a busca ou os filtros para encontrar seus produtos.';
     }
   }
+
   function renderLibrary() {
     const query = $('#library-search').value.trim().toLocaleLowerCase('pt-BR');
     const lists = [...state.lists].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
@@ -215,49 +202,105 @@
       actions.append(open, duplicate, remove); card.append(top, title, date, stats, actions); $('#library-grid').append(card);
     });
     $('#library-empty').classList.toggle('visible', lists.length === 0);
-    $('#library-empty h3').textContent = state.lists.length === 0 ? 'Sua biblioteca está vazia' : 'Nenhuma lista encontrada';
-    $('#library-empty p').textContent = state.lists.length === 0 ? 'Quando você criar listas, elas aparecerão aqui.' : 'Tente outro termo de busca.';
+    $('#library-empty h3').textContent = state.lists.length === 0 ? 'Nenhuma lista salva' : 'Nenhuma lista encontrada';
+    $('#library-empty p').textContent = state.lists.length === 0 ? 'As listas que você criar aparecerão aqui.' : 'Tente outro termo de busca.';
     $('#first-list-button').style.display = state.lists.length === 0 ? '' : 'none';
   }
+
   function createList() {
     const name = window.prompt('Qual será o nome da nova lista?', 'Compras do mês');
     if (name === null) return;
     const clean = name.trim().slice(0,48);
     if (!clean) { notify('Digite um nome para sua lista.'); return; }
-    const list = freshList(clean); state.lists.unshift(list); state.activeId = list.id; activeCategory = 'Todas'; save(); $('#item-filter').value = 'all'; $('#item-search').value = ''; showView('list'); $('#product-name').focus(); notify('Nova lista criada.');
+    const list = freshList(clean);
+    state.lists.unshift(list);
+    state.activeId = list.id;
+    activeCategory = 'Todas';
+    save();
+    $('#item-filter').value = 'all';
+    $('#item-search').value = '';
+    showView('list');
+    $('#product-name').focus();
+    notify('Nova lista criada.');
   }
+
   function bind() {
     $$('.nav-link').forEach(button => button.addEventListener('click', () => showView(button.dataset.view)));
     $('#new-list-button').addEventListener('click', createList);
     $('#library-new-button').addEventListener('click', createList);
     $('#first-list-button').addEventListener('click', createList);
-    $('#list-title').addEventListener('change', event => { const list = activeList(); const name = event.target.value.trim().slice(0,48); if (!name) { event.target.value = list.name; notify('O nome da lista não pode ficar vazio.'); return; } list.name = name; touch(list); });
+    $('#list-title').addEventListener('change', event => {
+      const list = activeList();
+      const name = event.target.value.trim().slice(0,48);
+      if (!name) { event.target.value = list.name; notify('O nome da lista não pode ficar vazio.'); return; }
+      list.name = name; touch(list);
+    });
     $('#add-item-form').addEventListener('submit', event => {
-      event.preventDefault(); const form = event.currentTarget; const data = new FormData(form); const name = safeText(data.get('name')).trim();
+      event.preventDefault();
+      const form = event.currentTarget;
+      const data = new FormData(form);
+      const name = safeText(data.get('name')).trim();
       if (!name) { $('#product-name').focus(); return; }
       const quantity = Math.max(1, Math.min(999, Math.floor(Number(data.get('quantity')) || 1)));
-      const priceRaw = safeText(data.get('price')).trim(); const price = priceRaw === '' ? 0 : Number(priceRaw);
+      const priceRaw = safeText(data.get('price')).trim();
+      const price = priceRaw === '' ? 0 : Number(priceRaw);
       if (!Number.isFinite(price) || price < 0) { notify('Informe um preço válido.'); return; }
-      const list = activeList(); list.items.push({ id: makeId(), name, quantity, category: safeText(data.get('category')), price, bought: false }); touch(list); form.reset(); $('#product-quantity').value = '1'; $('#item-search').value = ''; activeCategory = 'Todas'; $('#item-filter').value = 'all'; $('#product-name').focus(); renderList();
+      const list = activeList();
+      list.items.push({ id: makeId(), name, quantity, category: safeText(data.get('category')), price, bought: false });
+      touch(list);
+      form.reset();
+      $('#product-quantity').value = '1';
+      $('#item-search').value = '';
+      activeCategory = 'Todas';
+      $('#item-filter').value = 'all';
+      $('#product-name').focus();
+      renderList();
     });
     $('#item-filter').addEventListener('change', renderList);
     $('#item-search').addEventListener('input', renderList);
-    $('#clear-bought-button').addEventListener('click', () => { const list = activeList(); const count = list.items.filter(item => item.bought).length; if (!count) { notify('Não há produtos comprados para remover.'); return; } list.items = list.items.filter(item => !item.bought); activeCategory = 'Todas'; touch(list); renderList(); notify(`${count} produto(s) removido(s).`); });
-    $('#finish-list-button').addEventListener('click', () => { const list = activeList(); if (!list.items.length && !list.completed) return; list.completed = !list.completed; touch(list); renderList(); notify(list.completed ? 'Lista concluída e guardada na biblioteca.' : 'Lista reaberta.'); });
+    $('#clear-bought-button').addEventListener('click', () => {
+      const list = activeList();
+      const count = list.items.filter(item => item.bought).length;
+      if (!count) { notify('Não há produtos comprados para remover.'); return; }
+      list.items = list.items.filter(item => !item.bought);
+      activeCategory = 'Todas';
+      touch(list); renderList(); notify(`${count} produto(s) removido(s).`);
+    });
+    $('#finish-list-button').addEventListener('click', () => {
+      const list = activeList();
+      if (!list.items.length && !list.completed) return;
+      list.completed = !list.completed;
+      touch(list); renderList();
+      notify(list.completed ? 'Lista concluída e guardada no histórico.' : 'Lista reaberta.');
+    });
     $('#library-search').addEventListener('input', renderLibrary);
     $('#recover-button').addEventListener('click', () => window.location.reload());
     window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; $('#install-button').hidden = false; });
-    $('#install-button').addEventListener('click', async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; $('#install-button').hidden = true; });
+    $('#install-button').addEventListener('click', async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt(); await installPrompt.userChoice;
+      installPrompt = null; $('#install-button').hidden = true;
+    });
     window.addEventListener('appinstalled', () => notify('Ultron List instalado com sucesso.'));
     window.addEventListener('error', event => { console.error(event.error || event.message); $('#error-overlay').hidden = false; });
     window.addEventListener('unhandledrejection', event => { console.error(event.reason); $('#error-overlay').hidden = false; });
   }
+
   function start() {
-    state = load(); if (!state.lists.length) { const list = freshList('Compras da semana'); state.lists.push(list); state.activeId = list.id; }
-    bind(); save(); renderList();
+    state = load();
+    if (!state.lists.length) {
+      const list = freshList('Compras da semana');
+      state.lists.push(list); state.activeId = list.id;
+    }
+    bind();
+    save();
+    renderList();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Service worker indisponível:', error));
     }
   }
-  try { start(); } catch (error) { console.error('Falha ao iniciar Ultron List:', error); $('#error-overlay').hidden = false; }
+  try { start(); } catch (error) {
+    console.error('Falha ao iniciar Ultron List:', error);
+    $('#error-overlay').hidden = false;
+  }
 })();

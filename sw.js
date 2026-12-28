@@ -1,7 +1,7 @@
-const CACHE_NAME = 'ultron-list-release-v6';
+const CACHE_NAME = 'ultron-list-release-v7';
 const APP_FILES = [
-  './', './index.html', './ultron-market.css?v=2.0',
-  './app.js?v=2.1', './manifest.webmanifest', './404.html', './assets/icon.svg'
+  './', './index.html', './ultron-list-v3.css?v=3.0',
+  './app.js?v=3.0', './manifest.webmanifest', './404.html', './assets/icon.svg'
 ];
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -40,7 +40,7 @@ self.addEventListener('fetch', event => {
       if (response && response.ok) await cache.put(request, response.clone());
       return response;
     } catch (error) {
-      return (await cache.match('./index.html'));
+      return await cache.match('./index.html');
     }
   })());
 });
