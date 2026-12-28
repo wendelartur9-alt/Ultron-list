@@ -1,12 +1,21 @@
-const CACHE_NAME = 'ultron-list-premium-v4';
-const APP_FILES = ['./', './index.html', './ultron-premium.css', './app.js', './manifest.webmanifest', './404.html', './assets/icon.svg'];
+const CACHE_NAME = 'ultron-list-release-v6';
+const APP_FILES = [
+  './', './index.html', './ultron-market.css?v=2.0',
+  './app.js?v=2.1', './manifest.webmanifest', './404.html', './assets/icon.svg'
+];
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_FILES))
+      .then(() => self.skipWaiting())
+  );
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
-    .then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
 });
 self.addEventListener('fetch', event => {
   const request = event.request;
