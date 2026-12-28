@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101d35">
-  <meta name="description" content="Organize suas compras com elegância. Crie listas, acompanhe seus produtos e consulte seu histórico.">
-  <title>Ultron List — Suas compras, sob controle</title>
+  <meta name="theme-color" content="#101d32">
+  <meta name="description" content="Crie listas de compras, acompanhe os produtos e consulte seu histórico no Ultron List.">
+  <title>Ultron List — Lista de compras</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -17,13 +17,13 @@
         <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 11h24l-2 22H10L8 11Z"/><path d="M14 14V9a6 6 0 0 1 12 0v5M14 20v7m12-7v7"/></svg></span>
         <span><strong>ULTRON</strong><small>LIST</small></span>
       </a>
-      <div class="sidebar-caption">ESPAÇO DE COMPRAS</div>
+      <div class="sidebar-caption">MENU PRINCIPAL</div>
       <nav class="main-nav" aria-label="Navegação principal">
-        <button class="nav-link active" data-view="list"><span class="nav-icon">▤</span> Minha lista</button>
-        <button class="nav-link" data-view="library"><span class="nav-icon">▣</span> Biblioteca <span class="nav-count" id="library-count">0</span></button>
+        <button class="nav-link active" data-view="list"><span class="nav-icon" aria-hidden="true">≡</span> Minha lista</button>
+        <button class="nav-link" data-view="library"><span class="nav-icon" aria-hidden="true">▤</span> Histórico <span class="nav-count" id="library-count">0</span></button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="tip-card"><span class="tip-star">✦</span><p>Uma compra mais leve começa com tudo organizado.</p></div>
+        <div class="tip-card"><span class="tip-star">✦</span><p>Planeje antes de sair. Acompanhe cada item durante as compras.</p></div>
         <span class="sidebar-version">ULTRON LIST <i>•</i> 1.0</span>
       </div>
     </aside>
@@ -31,19 +31,19 @@
     <main class="main-content">
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-mark small"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 11h24l-2 22H10L8 11Z"/><path d="M14 14V9a6 6 0 0 1 12 0v5M14 20v7m12-7v7"/></svg></span><strong>ULTRON <em>LIST</em></strong></div>
-        <div class="breadcrumb" id="breadcrumb">ESPAÇO DE COMPRAS <span>/</span> MINHA LISTA</div>
+        <div class="breadcrumb" id="breadcrumb">MINHA CONTA <span>/</span> LISTA DE COMPRAS</div>
         <div class="topbar-actions"><span class="save-status" id="save-status"><i></i> Salvamento automático</span><button class="icon-button" id="install-button" hidden aria-label="Instalar aplicativo" title="Instalar aplicativo">↓</button></div>
       </header>
 
       <section class="view active" id="list-view">
         <div class="page-heading">
-          <div><p class="eyebrow">ORGANIZAÇÃO INTELIGENTE</p><h1>Minha <span>lista.</span></h1><p class="page-subtitle">Tudo o que você precisa, em um só lugar.</p></div>
+          <div><p class="eyebrow">PLANEJAMENTO DE COMPRAS</p><h1>Minha <span>lista.</span></h1><p class="page-subtitle">Organize os produtos e acompanhe o valor da compra.</p></div>
           <button class="button button-primary" id="new-list-button"><span>＋</span> Nova lista</button>
         </div>
 
         <section class="list-panel">
           <div class="list-panel-head">
-            <div class="list-title-wrap"><span class="list-symbol">▤</span><div><label for="list-title">LISTA ATUAL</label><input id="list-title" class="list-title-input" maxlength="48" value="Compras da semana" aria-label="Nome da lista atual"></div></div>
+            <div class="list-title-wrap"><span class="list-symbol">≡</span><div><label for="list-title">LISTA EM EDIÇÃO</label><input id="list-title" class="list-title-input" maxlength="48" value="Compras da semana" aria-label="Nome da lista atual"></div></div>
             <button class="text-button" id="finish-list-button">Concluir lista <span>↗</span></button>
           </div>
           <div class="progress-area">
@@ -51,32 +51,32 @@
             <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
           </div>
           <form class="add-form" id="add-item-form">
-            <div class="field product-field"><label for="product-name">PRODUTO</label><input id="product-name" name="name" placeholder="O que você precisa comprar?" maxlength="70" autocomplete="off" required></div>
-            <div class="field quantity-field"><label for="product-quantity">QTD.</label><input id="product-quantity" name="quantity" type="number" min="1" max="999" value="1" inputmode="numeric" required></div>
+            <div class="field product-field"><label for="product-name">PRODUTO</label><input id="product-name" name="name" placeholder="Digite o nome do produto" maxlength="70" autocomplete="off" required></div>
+            <div class="field quantity-field"><label for="product-quantity">QUANTIDADE</label><input id="product-quantity" name="quantity" type="number" min="1" max="999" value="1" inputmode="numeric" required></div>
             <div class="field category-field"><label for="product-category">CATEGORIA</label><select id="product-category" name="category"><option>Mercearia</option><option>Hortifruti</option><option>Limpeza</option><option>Higiene</option><option>Bebidas</option><option>Padaria</option><option>Frios e laticínios</option><option>Outros</option></select></div>
-            <div class="field price-field"><label for="product-price">PREÇO (R$)</label><input id="product-price" name="price" type="number" min="0" step="0.01" placeholder="0,00" inputmode="decimal"></div>
+            <div class="field price-field"><label for="product-price">PREÇO UNITÁRIO (R$)</label><input id="product-price" name="price" type="number" min="0" step="0.01" placeholder="0,00" inputmode="decimal"></div>
             <button class="button button-add" type="submit"><span>＋</span> Adicionar</button>
           </form>
-          <div class="items-toolbar"><div><h2>Seus produtos <span id="item-count">0</span></h2><p>Marque cada item conforme colocar no carrinho.</p></div><label class="filter-wrap"><span>Exibir</span><select id="item-filter" aria-label="Filtrar produtos"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="bought">Comprados</option></select></label></div>
+          <div class="items-toolbar"><div><h2>Produtos da lista <span id="item-count">0</span></h2><p>Assinale os produtos conforme forem colocados no carrinho.</p></div><label class="filter-wrap"><span>Exibir</span><select id="item-filter" aria-label="Filtrar produtos"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="bought">Comprados</option></select></label></div>
           <div class="items-list" id="items-list" aria-live="polite"></div>
-          <div class="empty-state" id="empty-state"><div class="empty-illustration">✦</div><h3>Sua lista começa aqui</h3><p>Adicione seu primeiro produto no campo acima.</p></div>
-          <div class="list-footer"><div class="total-label"><span>ESTIMATIVA TOTAL</span><strong id="total-price">R$ 0,00</strong></div><button class="clear-button" id="clear-bought-button">Remover comprados</button></div>
+          <div class="empty-state" id="empty-state"><div class="empty-illustration">＋</div><h3>Nenhum produto adicionado</h3><p>Use o formulário acima para incluir o primeiro item.</p></div>
+          <div class="list-footer"><div class="total-label"><span>VALOR ESTIMADO</span><strong id="total-price">R$ 0,00</strong></div><button class="clear-button" id="clear-bought-button">Remover itens comprados</button></div>
         </section>
-        <p class="privacy-note"><span>✧</span> Suas listas são salvas automaticamente neste dispositivo.</p>
+        <p class="privacy-note"><span>•</span> Seus dados ficam salvos neste dispositivo.</p>
       </section>
 
       <section class="view" id="library-view">
-        <div class="page-heading"><div><p class="eyebrow">SEU HISTÓRICO</p><h1>Sua <span>biblioteca.</span></h1><p class="page-subtitle">Todas as suas listas reunidas em um só lugar.</p></div><button class="button button-primary" id="library-new-button"><span>＋</span> Nova lista</button></div>
-        <div class="library-toolbar"><div><h2>Suas listas <span id="library-total">0</span></h2><p>Retome uma compra ou consulte listas anteriores.</p></div><label class="search-box"><span>⌕</span><input id="library-search" type="search" placeholder="Buscar lista..." aria-label="Buscar lista"></label></div>
+        <div class="page-heading"><div><p class="eyebrow">LISTAS SALVAS</p><h1>Seu <span>histórico.</span></h1><p class="page-subtitle">Consulte, reutilize ou continue uma lista anterior.</p></div><button class="button button-primary" id="library-new-button"><span>＋</span> Nova lista</button></div>
+        <div class="library-toolbar"><div><h2>Todas as listas <span id="library-total">0</span></h2><p>Suas listas anteriores ficam disponíveis aqui.</p></div><label class="search-box"><span>⌕</span><input id="library-search" type="search" placeholder="Pesquisar pelo nome" aria-label="Buscar lista"></label></div>
         <div class="library-grid" id="library-grid"></div>
-        <div class="empty-state library-empty" id="library-empty"><div class="empty-illustration">▣</div><h3>Sua biblioteca está vazia</h3><p>Quando você criar listas, elas aparecerão aqui.</p><button class="button button-primary" id="first-list-button">Criar primeira lista</button></div>
+        <div class="empty-state library-empty" id="library-empty"><div class="empty-illustration">▤</div><h3>Nenhuma lista salva</h3><p>As listas criadas aparecerão nesta área.</p><button class="button button-primary" id="first-list-button">Criar primeira lista</button></div>
       </section>
 
-      <footer class="app-footer"><span>ULTRON LIST</span><span>ORGANIZE. COMPRE. SIMPLIFIQUE.</span></footer>
+      <footer class="app-footer"><span>ULTRON LIST</span><span>LISTAS DE COMPRAS</span></footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="error-overlay" id="error-overlay" hidden><div class="error-card"><span class="error-mark">!</span><p class="eyebrow">ALGO NÃO SAIU COMO ESPERADO</p><h2>Opa, encontramos um imprevisto.</h2><p>O aplicativo encontrou um erro inesperado. Suas listas salvas continuam protegidas neste dispositivo.</p><button class="button button-primary" id="recover-button">Recarregar aplicativo</button></div></div>
+  <div class="error-overlay" id="error-overlay" hidden><div class="error-card"><span class="error-mark">!</span><p class="eyebrow">ERRO NO APLICATIVO</p><h2>Não foi possível concluir esta ação.</h2><p>O aplicativo encontrou um erro inesperado. Suas listas salvas continuam protegidas neste dispositivo.</p><button class="button button-primary" id="recover-button">Recarregar aplicativo</button></div></div>
   <script src="./app.js" defer></script>
 </body>
 </html>
